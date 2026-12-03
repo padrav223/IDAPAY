@@ -63,7 +63,10 @@ test('validates idempotency key format',async()=>{
   await withKey(async()=>{const res=mockRes();await handler(mockReq({key,body:valid,idempotencyKey:'bad key'}),res);assert.equal(res.statusCode,400);assert.equal(res.payload.error,'invalid_idempotency_key');});
 });
 test('returns 503 without silently simulating when database configuration is absent',async()=>{
-  const old=process.env.DATABASE_URL;delete process.env.DATABASE_URL;
-  try {const res=mockRes();await handler(mockReq({key,body:valid,idempotencyKey:'db-down'}),res);assert.equal(res.statusCode,503);assert.equal(res.payload.error,'storage_unavailable');}
-  finally {if(old!==undefined)process.env.DATABASE_URL=old;}
+  await withKey(async()=>{
+    const old=process.env.DATABASE_URL;delete process.env.DATABASE_URL;
+    try {const res=mockRes();await handler(mockReq({key,body:valid,idempotencyKey:'db-down'}),res);assert.equal(res.statusCode,503);assert.equal(res.payload.error,'storage_unavailable');}
+    finally {if(old!==undefined)process.env.DATABASE_URL=old;}
+  });
+  handler._test.resetStore();
 });
