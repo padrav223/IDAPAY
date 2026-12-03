@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020"><meta name="description" content="IDAPay — laboratoire sandbox pour apprendre et tester les intégrations de paiement Mobile Money.">
+<title>IDAPay — Developer Sandbox</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--panel:#111a2d;--panel2:#151f34;--line:#24314a;--muted:#91a0b9;--text:#eef3ff;--gold:#e8b95c;--green:#48d6a0;--red:#ff7185;--blue:#7ba8ff;--radius:17px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#1c2a49 0,transparent 38%),var(--bg);color:var(--text);min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:25px 17px;background:#0c1322;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;padding:0 8px 28px}.brand-mark{height:39px;width:39px;border-radius:12px;background:linear-gradient(145deg,#f4d58b,#b9812d);display:grid;place-items:center;color:#182033;font-weight:900;font-size:19px;box-shadow:0 7px 22px #d39d4140}.brand b{font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;margin-top:2px}.nav-label{color:#64738d;text-transform:uppercase;letter-spacing:1.4px;font-size:10px;font-weight:800;padding:12px 12px 8px}.nav{display:grid;gap:5px}.nav button{border:0;color:#aab6ca;background:transparent;text-align:left;padding:11px 12px;border-radius:11px;display:flex;gap:12px;align-items:center;font-size:13px}.nav button:hover,.nav button.active{background:#1b2941;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--gold)}.nav .ico{width:18px;text-align:center;color:var(--gold)}.side-bottom{margin-top:auto}.sandbox-tag{padding:13px;border:1px solid #3a3540;border-radius:13px;background:#1a1b28}.sandbox-tag strong{font-size:12px;color:var(--gold)}.sandbox-tag p{font-size:11px;line-height:1.5;color:var(--muted);margin:6px 0 0}.main{min-width:0}.topbar{height:75px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#0b1220c9;backdrop-filter:blur(12px);position:sticky;top:0;z-index:5}.crumb{font-size:13px;color:var(--muted)}.crumb b{color:#fff}.top-right{display:flex;align-items:center;gap:12px}.env{font-size:11px;color:var(--green);background:#17352f;border:1px solid #28594d;padding:7px 10px;border-radius:30px}.avatar{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:#293a5b;color:#fff;font-size:12px;font-weight:700}.mobile-menu{display:none;background:none;color:white;border:0;font-size:21px}.content{max-width:1450px;margin:auto;padding:30px 34px 60px}.page{display:none}.page.active{display:block}.heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:24px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:1.8px;font-weight:800;text-transform:uppercase}.heading h1{font-size:27px;letter-spacing:-.7px;margin:7px 0}.heading p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#1a2740;color:#f4f6fb;font-size:12px;font-weight:700}.btn:hover{border-color:#667b9d;background:#223350}.btn.primary{background:linear-gradient(135deg,#f0cf84,#c58d37);border:0;color:#1b2230}.btn.subtle{background:transparent}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:22px 0}.stat,.panel{background:linear-gradient(155deg,#141f34,#101827);border:1px solid var(--line);border-radius:var(--radius)}.stat{padding:17px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat-icon{color:var(--gold)}.stat strong{display:block;font-size:25px;margin:12px 0 5px;letter-spacing:-.5px}.stat small{font-size:10px;color:var(--muted)}.positive{color:var(--green)!important}.layout-two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:15px}.panel{padding:19px;margin-bottom:15px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel h2{font-size:14px;margin:0}.panel-head small{font-size:10px;color:var(--muted)}.chart{height:190px;display:flex;align-items:end;gap:12px;padding:14px 4px 0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 46px,#26334a 47px)}.bar-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px}.bar{width:min(28px,75%);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#f0cb79,#9d6e2f);min-height:5px;opacity:.9}.bar-col small{font-size:9px;color:var(--muted)}.activity{display:grid;gap:0}.activity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #202c40;font-size:11px}.activity-row:last-child{border:0}.tx-left{display:flex;gap:10px;align-items:center}.tx-dot{height:8px;width:8px;border-radius:50%;background:var(--green)}.tx-dot.fail{background:var(--red)}.tx-meta b{display:block;font-size:11px}.tx-meta small{color:var(--muted);font-size:10px}.amount{font-weight:700;white-space:nowrap}.muted{color:var(--muted)}.notice{border:1px solid #51452d;background:#282319;border-radius:13px;padding:13px 15px;color:#e7d6ad;font-size:11px;line-height:1.55;margin-bottom:18px}.notice b{color:#f5d38b}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:#aebbd0;font-weight:650}.field input,.field select,.field textarea{width:100%;background:#0b1322;border:1px solid #2b3a54;border-radius:10px;padding:12px;color:#f5f7fc;outline:none;font-size:12px}.field input:focus,.field select:focus,.field textarea:focus{border-color:#d7a94f;box-shadow:0 0 0 3px #d7a94f20}.field textarea{min-height:100px;resize:vertical}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.result{margin-top:16px;background:#0b1322;border:1px solid #2a3b55;border-radius:12px;padding:14px;display:none}.result.show{display:block}.result pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#b7d7ff;font-size:11px;line-height:1.55;margin:10px 0 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #243149;font-size:11px}th{font-size:10px;color:var(--muted);font-weight:700}td{color:#dfe6f3}.status{font-size:9px;padding:5px 8px;border-radius:20px;background:#17352f;color:var(--green)}.status.fail{background:#3a202b;color:#ff8c9c}.code{background:#0a1220;border:1px solid #293852;border-radius:11px;padding:14px;overflow:auto;color:#c5d8f5;font-size:11px;line-height:1.65}.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:16px}.tabs button{border:0;background:none;color:var(--muted);padding:10px 13px;font-size:11px;border-bottom:2px solid transparent}.tabs button.active{color:var(--gold);border-color:var(--gold)}.key-box{display:flex;align-items:center;gap:10px;background:#0b1322;border:1px solid #293852;border-radius:10px;padding:12px}.key-box code{font-size:11px;overflow-wrap:anywhere;flex:1;color:#b7d7ff}.empty{padding:26px;text-align:center;color:var(--muted);font-size:12px}.toast{position:fixed;right:20px;bottom:20px;background:#1d2d43;border:1px solid #526989;padding:12px 16px;border-radius:11px;font-size:12px;box-shadow:0 12px 35px #0008;z-index:20;display:none}.toast.show{display:block}.footer{color:#66758e;font-size:10px;text-align:center;margin-top:30px}.hide{display:none!important}
+@media(max-width:950px){.app{grid-template-columns:210px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.content{padding:25px 22px}.topbar{padding:0 22px}}
+@media(max-width:680px){.app{display:block}.sidebar{position:fixed;left:-270px;top:0;width:250px;z-index:15;transition:left .2s;box-shadow:15px 0 40px #0008}.sidebar.open{left:0}.mobile-menu{display:block}.topbar{height:62px;padding:0 15px}.crumb{font-size:11px}.content{padding:22px 14px 45px}.heading{display:block}.heading .btn{margin-top:15px}.heading h1{font-size:23px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:21px}.stat-top{font-size:10px}.layout-two{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:15px}.chart{gap:6px}.env{font-size:9px;padding:6px 8px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">ID</div><div><b>IDAPay</b><small>DEVELOPER SANDBOX</small></div></div>
+ <div class="nav-label">Espace développeur</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span class="ico">▦</span>Vue d'ensemble</button>
+  <button data-page="simulator"><span class="ico">⇄</span>Simulateur de paiement</button>
+  <button data-page="transactions"><span class="ico">◷</span>Transactions de test</button>
+  <button data-page="explorer"><span class="ico">⌘</span>API Explorer</button>
+  <button data-page="webhooks"><span class="ico">⌁</span>Webhooks</button>
+ </nav>
+ <div class="nav-label">Ressources</div>
+ <nav class="nav">
+  <button data-page="docs"><span class="ico">▤</span>Documentation</button>
+  <button data-page="keys"><span class="ico">⚿</span>Clés de test</button>
+ </nav>
+ <div class="side-bottom"><div class="sandbox-tag"><strong>● ENVIRONNEMENT SANDBOX</strong><p>Aucun transfert d'argent réel. Les opérations affichées sont des simulations locales.</p></div></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div style="display:flex;align-items:center;gap:12px"><button class="mobile-menu" id="menuBtn" aria-label="Ouvrir le menu">☰</button><div class="crumb">IDAPay <span style="color:#53627a">/</span> <b id="crumb">Vue d'ensemble</b></div></div><div class="top-right"><span class="env">● Sandbox actif</span><div class="avatar">DV</div></div></header>
+ <div class="content">
+ <section class="page active" id="page-dashboard">
+  <div class="heading"><div><div class="eyebrow">Centre de contrôle</div><h1>Bonjour, développeur 👋</h1><p>Votre espace de test IDAPay. Explorez les scénarios et validez vos parcours d'intégration.</p></div><button class="btn primary" data-go="simulator">＋ Nouvelle simulation</button></div>
+  <div class="notice"><b>Mode démonstration :</b> cette version du tableau de bord exécute les simulations dans votre navigateur. Elle ne contacte aucun opérateur Mobile Money et ne confirme aucun paiement réel.</div>
+  <div class="stats">
+   <div class="stat"><div class="stat-top">Simulations lancées <span class="stat-icon">↗</span></div><strong id="stat-total">0</strong><small>Depuis ce navigateur</small></div>
+   <div class="stat"><div class="stat-top">Réussies <span class="stat-icon">✓</span></div><strong id="stat-success">0</strong><small class="positive">Scénarios simulés</small></div>
+   <div class="stat"><div class="stat-top">Échouées <span class="stat-icon">!</span></div><strong id="stat-failed">0</strong><small>Scénarios de refus</small></div>
+   <div class="stat"><div class="stat-top">Montant simulé <span class="stat-icon">₣</span></div><strong id="stat-amount">0</strong><small>FCFA — valeur fictive</small></div>
+  </div>
+  <div class="layout-two">
+   <div class="panel"><div class="panel-head"><h2>Activité de test</h2><small>7 derniers jours · local</small></div><div class="chart" id="chart"></div></div>
+   <div class="panel"><div class="panel-head"><h2>Démarrage rapide</h2><small>3 étapes</small></div><div class="activity">
+    <div class="activity-row"><div class="tx-left"><span class="tx-dot"></span><div class="tx-meta"><b>1. Choisir un opérateur fictif</b><small>Orange Money, Moov Money, Wave</small></div></div></div>
+    <div class="activity-row"><div class="tx-left"><span class="tx-dot"></span><div class="tx-meta"><b>2. Définir le scénario</b><small>Succès, refus ou attente</small></div></div></div>
+    <div class="activity-row"><div class="tx-left"><span class="tx-dot"></span><div class="tx-meta"><b>3. Inspecter la réponse</b><small>Code, statut et référence de test</small></div></div></div>
+   </div><button class="btn primary" style="width:100%;margin-top:15px" data-go="simulator">Ouvrir le simulateur →</button></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h2>Dernières simulations</h2><button class="btn subtle" data-go="transactions">Tout afficher →</button></div><div id="recent-list" class="activity"><div class="empty">Aucune simulation pour le moment. Lancez votre premier scénario.</div></div></div>
+ </section>
+ <section class="page" id="page-simulator">
+  <div class="heading"><div><div class="eyebrow">Laboratoire de paiement</div><h1>Simulateur de paiement</h1><p>Créez des transactions fictives pour tester vos parcours applicatifs.</p></div></div>
+  <div class="notice"><b>Important :</b> aucune requête n'est envoyée à un opérateur. Les numéros et références sont des données de test. Ne saisissez pas de données bancaires ou personnelles réelles.</div>
+  <div class="layout-two">
+   <div class="panel"><div class="panel-head"><h2>Paramètres du scénario</h2><small>Simulation locale</small></div>
+    <form id="sim-form" class="form-grid">
+     <div class="field"><label for="operator">Opérateur de test</label><select id="operator"><option>Orange Money (fictif)</option><option>Moov Money (fictif)</option><option>Wave (fictif)</option><option>Carte bancaire (fictif)</option></select></div>
+     <div class="field"><label for="currency">Devise</label><select id="currency"><option value="XOF">XOF — Franc CFA</option></select></div>
+     <div class="field"><label for="phone">Numéro de test</label><input id="phone" value="70000000" inputmode="numeric" maxlength="15" placeholder="Ex. 70000000" required></div>
+     <div class="field"><label for="amount">Montant (FCFA)</label><input id="amount" type="number" min="100" max="10000000" step="50" value="5000" required></div>
+     <div class="field full"><label for="scenario">Résultat attendu</label><select id="scenario"><option value="success">Paiement accepté — SUCCESS</option><option value="failed">Paiement refusé — FAILED</option><option value="pending">Paiement en attente — PENDING</option><option value="timeout">Délai dépassé — TIMEOUT</option></select></div>
+     <div class="field full"><label for="reference">Référence marchand (facultatif)</label><input id="reference" maxlength="64" placeholder="COMMANDE-001"></div>
+     <div class="field full"><button class="btn primary" type="submit">▶ Exécuter la simulation</button></div>
+    </form><div id="sim-result" class="result" aria-live="polite"></div>
+   </div>
+   <div class="panel"><div class="panel-head"><h2>Scénarios disponibles</h2></div>
+    <div class="activity">
+     <div class="activity-row"><div class="tx-left"><span class="tx-dot"></span><div class="tx-meta"><b>SUCCESS</b><small>Le paiement est accepté dans le scénario</small></div></div></div>
+     <div class="activity-row"><div class="tx-left"><span class="tx-dot fail"></span><div class="tx-meta"><b>FAILED</b><small>Le paiement est refusé</small></div></div></div>
+     <div class="activity-row"><div class="tx-left"><span class="tx-dot" style="background:#e8b95c"></span><div class="tx-meta"><b>PENDING</b><small>Le statut reste en attente</small></div></div></div>
+     <div class="activity-row"><div class="tx-left"><span class="tx-dot" style="background:#7ba8ff"></span><div class="tx-meta"><b>TIMEOUT</b><small>Simulation d'un délai dépassé</small></div></div></div>
+    </div>
+    <p class="muted" style="font-size:11px;line-height:1.6;margin-top:18px">Utilisez ces réponses pour vérifier les états de commande, les messages affichés à l'utilisateur et les traitements d'erreur de votre application.</p>
+   </div>
+  </div>
+ </section>
+ <section class="page" id="page-transactions">
+  <div class="heading"><div><div class="eyebrow">Historique local</div><h1>Transactions de test</h1><p>Retrouvez les simulations effectuées dans ce navigateur.</p></div><button class="btn subtle" id="clearTx">Effacer l'historique</button></div>
+  <div class="panel"><div class="panel-head"><h2>Journal des simulations</h2><small id="tx-count">0 entrée</small></div><div class="table-wrap"><table><thead><tr><th>Référence</th><th>Opérateur</th><th>Montant</th><th>Statut</th><th>Date</th></tr></thead><tbody id="tx-table"><tr><td colspan="5" class="empty">Aucune transaction de test.</td></tr></tbody></table></div></div>
+ </section>
+ <section class="page" id="page-explorer">
+  <div class="heading"><div><div class="eyebrow">Outils développeur</div><h1>API Explorer</h1><p>Consultez les formats d'échange proposés par l'API IDAPay.</p></div></div>
+  <div class="notice"><b>Exemples documentaires :</b> les extraits ci-dessous décrivent un contrat d'API cible. Aucun endpoint de paiement distant n'est appelé depuis cet explorateur dans cette version.</div>
+  <div class="panel"><div class="tabs"><button class="active" data-tab="request">Requête</button><button data-tab="response">Réponse</button><button data-tab="curl">cURL</button></div>
+   <div id="tab-request"><div class="field"><label>POST · /v1/payments</label><pre class="code">{
+  "amount": 5000,
+  "currency": "XOF",
+  "provider": "orange_money",
+  "phone": "70000000",
+  "reference": "ORDER-001",
+  "callback_url": "https://example.com/webhook"
+}</pre></div></div>
+   <div id="tab-response" class="hide"><pre class="code">{
+  "id": "pay_test_01H...",
+  "reference": "ORDER-001",
+  "status": "pending",
+  "amount": 5000,
+  "currency": "XOF",
+  "sandbox": true,
+  "message": "Simulation only — no real payment"
+}</pre></div>
+   <div id="tab-curl" class="hide"><pre class="code">curl -X POST https://api.example.test/v1/payments \
+  -H "Authorization: Bearer YOUR_TEST_SECRET" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: ORDER-001" \
+  -d '{"amount":5000,"currency":"XOF","provider":"orange_money","phone":"70000000"}'</pre></div>
+  </div>
+ </section>
+ <section class="page" id="page-webhooks">
+  <div class="heading"><div><div class="eyebrow">Événements sortants</div><h1>Webhooks</h1><p>Comprenez la structure d'un événement de paiement et la validation de signature.</p></div></div>
+  <div class="notice"><b>Mode lecture :</b> aucun webhook n'est envoyé depuis cette interface. L'envoi HTTP, la validation DNS et la signature devront être raccordés au serveur IDAPay avant une mise à disposition publique.</div>
+  <div class="panel"><div class="panel-head"><h2>Exemple d'événement</h2><span class="status">EXEMPLE</span></div><pre class="code">{
+  "id": "evt_test_001",
+  "type": "payment.succeeded",
+  "created_at": "2026-12-03T12:00:00Z",
+  "data": {
+    "payment_id": "pay_test_001",
+    "reference": "ORDER-001",
+    "amount": 5000,
+    "currency": "XOF",
+    "status": "succeeded"
+  },
+  "sandbox": true
+}</pre></div>
+  <div class="panel"><h2>À implémenter côté serveur</h2><p class="muted" style="font-size:12px;line-height:1.7">Signature HMAC sur le corps brut, horodatage avec fenêtre de tolérance, protection anti-rejeu par nonce, tentatives de livraison contrôlées et journal d'audit. Les primitives de sécurité présentes dans le dépôt ne sont pas encore branchées à un endpoint de webhook.</p></div>
+ </section>
+ <section class="page" id="page-docs">
+  <div class="heading"><div><div class="eyebrow">Centre d'apprentissage</div><h1>Documentation</h1><p>Les bases pour intégrer et tester un parcours de paiement.</p></div></div>
+  <div class="layout-two"><div class="panel"><h2>1. Créer une requête de paiement</h2><p class="muted" style="font-size:12px;line-height:1.7">Une intégration type transmet le montant, la devise, le fournisseur, le numéro destinataire et une référence marchande unique. Le serveur doit valider chaque champ avant traitement.</p><pre class="code">POST /v1/payments
+Content-Type: application/json
+Authorization: Bearer TEST_SECRET</pre></div><div class="panel"><h2>2. Gérer les statuts</h2><p class="muted" style="font-size:12px;line-height:1.7">Ne marquez jamais une commande comme payée sur la seule base d'une redirection navigateur. Vérifiez le statut auprès du serveur et validez les webhooks signés.</p><pre class="code">pending → succeeded
+pending → failed
+pending → expired</pre></div></div>
+  <div class="panel"><h2>Bonnes pratiques de sécurité</h2><ul class="muted" style="font-size:12px;line-height:2;padding-left:20px"><li>Gardez les clés secrètes exclusivement côté serveur.</li><li>Utilisez une clé d'idempotence par opération métier.</li><li>Vérifiez les signatures de webhook et bloquez les rejeux.</li><li>Ne stockez jamais de PIN Mobile Money.</li><li>Journalisez les événements sans exposer les secrets.</li></ul></div>
+ </section>
+ <section class="page" id="page-keys">
+  <div class="heading"><div><div class="eyebrow">Identifiants de test</div><h1>Clés de test</h1><p>Gérez des identifiants fictifs pour vos exercices locaux.</p></div></div>
+  <div class="notice"><b>Attention :</b> la clé créée ici est générée et conservée uniquement dans la mémoire de cette page. Ce n'est pas une clé API reconnue par un serveur IDAPay.</div>
+  <div class="panel"><div class="panel-head"><h2>Clé sandbox locale</h2><span class="status">NON CONNECTÉE AU SERVEUR</span></div><div id="key-state" class="empty">Aucune clé locale générée.</div><div class="actions"><button class="btn primary" id="generateKey">Générer une clé de démonstration</button><button class="btn" id="revokeKey">Révoquer</button></div></div>
+ </section>
+ <div class="footer">IDAPay · Impact Digital Academy · Laboratoire de démonstration · Aucun paiement réel n'est effectué.</div>
+ </div>
+</main>
+</div><div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+ const labels={dashboard:"Vue d'ensemble",simulator:"Simulateur de paiement",transactions:"Transactions de test",explorer:"API Explorer",webhooks:"Webhooks",docs:"Documentation",keys:"Clés de test"};
+ let tx=[];let demoKey="";
+ try{tx=JSON.parse(sessionStorage.getItem("idapay_demo_tx")||"[]");if(!Array.isArray(tx))tx=[]}catch{tx=[]}
+ const save=()=>{try{sessionStorage.setItem("idapay_demo_tx",JSON.stringify(tx))}catch{}};
+ function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2400)}
+ function navigate(name){if(!labels[name])return;$$(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("#crumb").textContent=labels[name];$("#sidebar").classList.remove("open");if(name==="dashboard")renderDashboard();if(name==="transactions")renderTransactions();window.scrollTo({top:0,behavior:"smooth"})}
+ $$("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+ $$("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+ $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
+ const fmt=n=>new Intl.NumberFormat("fr-FR").format(n);
+ function renderDashboard(){
+  const ok=tx.filter(t=>t.status==="SUCCESS"),fail=tx.filter(t=>t.status!=="SUCCESS");
+  $("#stat-total").textContent=tx.length;$("#stat-success").textContent=ok.length;$("#stat-failed").textContent=fail.length;$("#stat-amount").textContent=fmt(tx.reduce((s,t)=>s+t.amount,0));
+  const days=["J-6","J-5","J-4","J-3","J-2","Hier","Auj."],counts=days.map((_,i)=>tx.filter(t=>Math.floor((Date.now()-t.time)/86400000)===6-i).length),max=Math.max(1,...counts);
+  $("#chart").innerHTML=days.map((d,i)=>'<div class="bar-col"><div class="bar" style="height:'+Math.max(4,counts[i]/max*82)+'%"></div><small>'+d+'</small></div>').join("");
+  $("#recent-list").innerHTML=tx.length?tx.slice(0,5).map(rowHTML).join(""):'<div class="empty">Aucune simulation pour le moment. Lancez votre premier scénario.</div>';
+ }
+ function rowHTML(t){return '<div class="activity-row"><div class="tx-left"><span class="tx-dot '+(t.status==="SUCCESS"?"":"fail")+'"></span><div class="tx-meta"><b>'+escapeHtml(t.ref)+'</b><small>'+escapeHtml(t.operator)+' · '+new Date(t.time).toLocaleString("fr-FR")+'</small></div></div><span class="amount">'+fmt(t.amount)+' F</span></div>'}
+ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ function renderTransactions(){
+  $("#tx-count").textContent=tx.length+" entrée"+(tx.length>1?"s":"");
+  $("#tx-table").innerHTML=tx.length?tx.map(t=>'<tr><td><b>'+escapeHtml(t.ref)+'</b></td><td>'+escapeHtml(t.operator)+'</td><td>'+fmt(t.amount)+' XOF</td><td><span class="status '+(t.status==="SUCCESS"?"":"fail")+'">'+t.status+'</span></td><td>'+new Date(t.time).toLocaleString("fr-FR")+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">Aucune transaction de test.</td></tr>';
+ }
+ $("#sim-form").addEventListener("submit",e=>{
+  e.preventDefault();const amount=Number($("#amount").value),phone=$("#phone").value.trim(),scenario=$("#scenario").value;
+  if(!/^\d{6,15}$/.test(phone)){toast("Saisissez un numéro fictif de 6 à 15 chiffres.");return}
+  if(!Number.isSafeInteger(amount)||amount<100||amount>10000000){toast("Montant invalide (100 à 10 000 000 FCFA).");return}
+  const status={success:"SUCCESS",failed:"FAILED",pending:"PENDING",timeout:"TIMEOUT"}[scenario];
+  const ref="idp_test_"+Math.random().toString(36).slice(2,10).toUpperCase();
+  const t={ref,operator:$("#operator").value,amount,status,time:Date.now(),merchant:$("#reference").value.trim()};
+  tx.unshift(t);tx=tx.slice(0,100);save();
+  const response={id:ref,reference:t.merchant||null,status:status.toLowerCase(),amount,currency:"XOF",provider:t.operator,sandbox:true,message:"Simulation only — no real payment has been made."};
+  const out=$("#sim-result");out.classList.add("show");out.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Résultat : '+status+'</b><span class="status '+(status==="SUCCESS"?"":"fail")+'">TEST</span></div><pre>'+escapeHtml(JSON.stringify(response,null,2))+'</pre><button type="button" class="btn" id="copyResponse">Copier la réponse JSON</button>';
+  $("#copyResponse").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(JSON.stringify(response,null,2));toast("Réponse copiée")}catch{toast("Copie indisponible dans ce navigateur")}});
+  renderDashboard();toast("Simulation locale enregistrée");
+ });
+ $("#clearTx").addEventListener("click",()=>{if(!tx.length)return;tx=[];save();renderTransactions();renderDashboard();toast("Historique local effacé")});
+ $$("[data-tab]").forEach(b=>b.addEventListener("click",()=>{$$("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["request","response","curl"].forEach(k=>$("#tab-"+k).classList.toggle("hide",k!==b.dataset.tab))}));
+ $("#generateKey").addEventListener("click",()=>{const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);demoKey="idp_test_"+Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("");$("#key-state").innerHTML='<div class="key-box"><code>'+demoKey+'</code><button class="btn" id="copyKey">Copier</button></div><p class="muted" style="font-size:10px">Clé fictive temporaire, non reconnue par une API.</p>';$("#copyKey").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(demoKey);toast("Clé copiée")}catch{toast("Copie indisponible")}})});
+ $("#revokeKey").addEventListener("click",()=>{demoKey="";$("#key-state").textContent="Aucune clé locale générée.";toast("Clé de démonstration révoquée")});
+ renderDashboard();
+})();
+</script>
+</body></html>
