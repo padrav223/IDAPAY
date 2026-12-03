@@ -20,7 +20,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Test cryptographic primitives
-        run: node --test security/crypto.test.js
-      - name: Test tamper-evident audit chain
-        run: node --test security/audit-chain.test.js
+      - name: Run automated test suite
+        run: npm test
