@@ -55,14 +55,21 @@ function validateBody(body) {
 }
 function getPool() {
   if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not configured');
-  if (!pool) pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    max: 2,
-    idleTimeoutMillis: 10000,
-    connectionTimeoutMillis: 5000,
-    ssl: { rejectUnauthorized: true },
-    application_name: 'idapay-vercel-api'
-  });
+  if (!process.env.SUPABASE_CA_CERT) throw new Error('SUPABASE_CA_CERT is not configured');
+  if (!pool) {
+    const databaseUrl = new URL(process.env.DATABASE_URL);
+    for (const parameter of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey']) {
+      databaseUrl.searchParams.delete(parameter);
+    }
+    pool = new Pool({
+      connectionString: databaseUrl.toString(),
+      max: 2,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 5000,
+      ssl: { ca: process.env.SUPABASE_CA_CERT, rejectUnauthorized: true },
+      application_name: 'idapay-vercel-api'
+    });
+  }
   return pool;
 }
 function outcomeFor(scenario) {
