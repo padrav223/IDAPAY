@@ -63,6 +63,7 @@
      <div class="field"><label for="phone">Numéro de test</label><input id="phone" value="70000000" inputmode="numeric" maxlength="15" placeholder="Ex. 70000000" required></div>
      <div class="field"><label for="amount">Montant (FCFA)</label><input id="amount" type="number" min="100" max="10000000" step="50" value="5000" required></div>
      <div class="field full"><label for="scenario">Résultat attendu</label><select id="scenario"><option value="success">Paiement accepté — SUCCESS</option><option value="failed">Paiement refusé — FAILED</option><option value="pending">Paiement en attente — PENDING</option><option value="timeout">Délai dépassé — TIMEOUT</option></select></div>
+     <div class="field full"><label for="api-key">Clé API sandbox (facultative)</label><input id="api-key" type="password" autocomplete="off" placeholder="idp_test_…"><small class="muted">Si renseignée, la requête est envoyée à l'API serveur. La clé reste uniquement en mémoire dans cette page.</small></div>
      <div class="field full"><label for="reference">Référence marchand (facultatif)</label><input id="reference" maxlength="64" placeholder="COMMANDE-001"></div>
      <div class="field full"><button class="btn primary" type="submit">▶ Exécuter la simulation</button></div>
     </form><div id="sim-result" class="result" aria-live="polite"></div>
@@ -172,18 +173,31 @@ pending → expired</pre></div></div>
   $("#tx-count").textContent=tx.length+" entrée"+(tx.length>1?"s":"");
   $("#tx-table").innerHTML=tx.length?tx.map(t=>'<tr><td><b>'+escapeHtml(t.ref)+'</b></td><td>'+escapeHtml(t.operator)+'</td><td>'+fmt(t.amount)+' XOF</td><td><span class="status '+(t.status==="SUCCESS"?"":"fail")+'">'+t.status+'</span></td><td>'+new Date(t.time).toLocaleString("fr-FR")+'</td></tr>').join(""):'<tr><td colspan="5" class="empty">Aucune transaction de test.</td></tr>';
  }
- $("#sim-form").addEventListener("submit",e=>{
+ $("#sim-form").addEventListener("submit",async e=>{
   e.preventDefault();const amount=Number($("#amount").value),phone=$("#phone").value.trim(),scenario=$("#scenario").value;
   if(!/^\d{6,15}$/.test(phone)){toast("Saisissez un numéro fictif de 6 à 15 chiffres.");return}
   if(!Number.isSafeInteger(amount)||amount<100||amount>10000000){toast("Montant invalide (100 à 10 000 000 FCFA).");return}
   const status={success:"SUCCESS",failed:"FAILED",pending:"PENDING",timeout:"TIMEOUT"}[scenario];
-  const ref="idp_test_"+Math.random().toString(36).slice(2,10).toUpperCase();
-  const t={ref,operator:$("#operator").value,amount,status,time:Date.now(),merchant:$("#reference").value.trim()};
+  const merchantRef=$("#reference").value.trim();
+  const apiKey=$("#api-key").value.trim();
+  let ref="idp_test_"+Math.random().toString(36).slice(2,10).toUpperCase();
+  let response={id:ref,reference:merchantRef||null,status:status.toLowerCase(),amount,currency:"XOF",provider:$("#operator").value,sandbox:true,simulated:true,message:"Simulation only — no real payment has been made."};
+  let serverMode=false;
+  if(apiKey){
+    const providerMap={"Orange Money (fictif)":"orange_money","Moov Money (fictif)":"moov_money","Wave (fictif)":"wave","Carte bancaire (fictif)":"card"};
+    try{
+      const apiRes=await fetch("/api/v1/payments",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({amount,currency:"XOF",provider:providerMap[$("#operator").value],phone,reference:merchantRef||undefined,scenario})});
+      response=await apiRes.json();
+      if(!apiRes.ok) response.http_status=apiRes.status;
+      ref=response.id||ref;
+      serverMode=true;
+    }catch(err){toast("API inaccessible : "+(err.message||"erreur réseau"));return}
+  }
+  const t={ref,operator:$("#operator").value,amount,status:response.status?response.status.toUpperCase():status,time:Date.now(),merchant:merchantRef,source:serverMode?"API":"Navigateur"};
   tx.unshift(t);tx=tx.slice(0,100);save();
-  const response={id:ref,reference:t.merchant||null,status:status.toLowerCase(),amount,currency:"XOF",provider:t.operator,sandbox:true,message:"Simulation only — no real payment has been made."};
-  const out=$("#sim-result");out.classList.add("show");out.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Résultat : '+status+'</b><span class="status '+(status==="SUCCESS"?"":"fail")+'">TEST</span></div><pre>'+escapeHtml(JSON.stringify(response,null,2))+'</pre><button type="button" class="btn" id="copyResponse">Copier la réponse JSON</button>';
+  const out=$("#sim-result");out.classList.add("show");out.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Résultat : '+escapeHtml(t.status)+'</b><span class="status '+(t.status==="SUCCESS"||t.status==="SUCCEEDED"?"":"fail")+'">'+(serverMode?"API SERVEUR":"LOCAL")+'</span></div><pre>'+escapeHtml(JSON.stringify(response,null,2))+'</pre><button type="button" class="btn" id="copyResponse">Copier la réponse JSON</button>';
   $("#copyResponse").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(JSON.stringify(response,null,2));toast("Réponse copiée")}catch{toast("Copie indisponible dans ce navigateur")}});
-  renderDashboard();toast("Simulation locale enregistrée");
+  renderDashboard();toast(serverMode?"Réponse reçue de l'API serveur":"Simulation locale enregistrée");
  });
  $("#clearTx").addEventListener("click",()=>{if(!tx.length)return;tx=[];save();renderTransactions();renderDashboard();toast("Historique local effacé")});
  $$("[data-tab]").forEach(b=>b.addEventListener("click",()=>{$$("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["request","response","curl"].forEach(k=>$("#tab-"+k).classList.toggle("hide",k!==b.dataset.tab))}));
