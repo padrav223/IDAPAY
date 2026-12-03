@@ -15,6 +15,8 @@ Le dépôt est en phase de préparation et **n'est pas encore prêt pour un dép
 - [Politique de sécurité](SECURITY.md)
 - [Exigences de déploiement](DEPLOYMENT.md)
 - [Modèle de variables d'environnement](.env.example)
+- [Architecture cryptographique](CRYPTOGRAPHIC_SECURITY.md)
+- [Idempotence et protection anti-rejeu PostgreSQL](docs/IDEMPOTENCY_AND_REPLAY.md)
 
 ## Principes non négociables
 
