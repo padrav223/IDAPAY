@@ -152,6 +152,35 @@ async function persistPayment(clientPool, apiKey, value, idempotencyKey) {
   }
 }
 
+async function listPayments(clientPool, apiKey, limit = 25, offset = 0) {
+  const keyFingerprint = createHash('sha256').update(apiKey).digest();
+  const result = await clientPool.query(
+    `SELECT public_id AS id, reference, amount, currency, provider, status, scenario,
+            sandbox, simulated, created_at
+     FROM public.idapay_payment_transactions
+     WHERE api_key_fingerprint=$1
+     ORDER BY created_at DESC
+     LIMIT $2 OFFSET $3`,
+    [keyFingerprint, limit, offset]
+  );
+  return result.rows;
+}
+
+function paginationFromRequest(req) {
+  const query = req.query || {};
+  const parse = (value, fallback, max) => {
+    if (value === undefined || value === null || value === '') return fallback;
+    const raw = String(value);
+    if (!/^\\d{1,6}$/.test(raw)) return null;
+    const number = Number(raw);
+    return Number.isSafeInteger(number) && number <= max ? number : null;
+  };
+  const limit = parse(query.limit, 25, 100);
+  const offset = parse(query.offset, 0, 1000000);
+  return limit === null || offset === null || limit < 1
+    ? null : { limit, offset };
+}
+
 let testStore = null;
 async function handler(req, res) {
   const env = process.env;
@@ -174,12 +203,27 @@ async function handler(req, res) {
   } else if (origin) return json(res, 403, { error: 'origin_not_allowed', message: 'This origin is not allowed.' });
 
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST, OPTIONS');
-    return json(res, 405, { error: 'method_not_allowed', message: 'Use POST.' });
+  if (req.method !== 'POST' && req.method !== 'GET') {
+    res.setHeader('Allow', 'GET, POST, OPTIONS');
+    return json(res, 405, { error: 'method_not_allowed', message: 'Use GET or POST.' });
   }
   const apiKey = authenticate(req, env);
   if (!apiKey) return json(res, 401, { error: 'unauthorized', message: 'A valid sandbox API key is required.' });
+
+  if (req.method === 'GET') {
+    const page = paginationFromRequest(req);
+    if (!page) return json(res, 400, { error: 'invalid_pagination', message: 'limit must be 1–100 and offset must be a non-negative integer.' });
+    try {
+      const rows = await listPayments(getPool(), apiKey, page.limit, page.offset);
+      return json(res, 200, {
+        object: 'list', data: rows, limit: page.limit, offset: page.offset,
+        has_more: rows.length === page.limit, sandbox: true, simulated: true
+      });
+    } catch {
+      return json(res, 503, { error: 'storage_unavailable', message: 'The sandbox storage service is temporarily unavailable.' });
+    }
+  }
+
   const rawLength = Number(req.headers && req.headers['content-length'] || 0);
   if (rawLength > MAX_BODY_BYTES) return json(res, 413, { error: 'payload_too_large', message: 'Request body exceeds 16 KB.' });
   const checked = validateBody(req.body);
@@ -200,7 +244,7 @@ async function handler(req, res) {
 
 module.exports = handler;
 module.exports._test = {
-  safeTokenEqual, configuredKeys, validateBody, authenticate, outcomeFor, persistPayment,
+  safeTokenEqual, configuredKeys, validateBody, authenticate, outcomeFor, persistPayment, listPayments, paginationFromRequest,
   setStore(fn) { testStore = fn; },
   resetStore() { testStore = null; }
 };
