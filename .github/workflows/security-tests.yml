@@ -24,3 +24,15 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Run automated test suite
         run: npm test
+      - name: Verify production PostgreSQL connectivity
+        run: |
+          for attempt in {1..12}; do
+            if response=$(curl --fail --silent --show-error --max-time 10 https://idapay-padrav.vercel.app/api/v1/health); then
+              printf '%s' "$response" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);if(r.status!=='ok'||r.database!=='reachable'){console.error('Database health check failed');process.exit(1)}console.log('Production PostgreSQL connection confirmed')})"
+              exit 0
+            fi
+            echo "Waiting for production deployment (attempt $attempt/12)..."
+            sleep 5
+          done
+          echo 'Production database connectivity check failed.'
+          exit 1
