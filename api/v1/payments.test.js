@@ -70,3 +70,57 @@ test('returns 503 without silently simulating when database configuration is abs
   });
   handler._test.resetStore();
 });
+
+
+function fakePgPool() {
+  const idem = new Map();
+  let paymentCount = 0;
+  const client = {
+    async query(sql, params = []) {
+      const q = sql.replace(/\\s+/g, ' ').trim();
+      if (q === 'BEGIN' || q === 'COMMIT' || q === 'ROLLBACK' || q.startsWith('SELECT pg_advisory_xact_lock')) return { rows: [] };
+      if (q.startsWith('DELETE FROM public.idapay_request_idempotency')) return { rows: [] };
+      if (q.startsWith('SELECT request_hash')) {
+        const row = idem.get(params[0].toString('hex') + ':' + params[1]);
+        return { rows: row ? [{ request_hash: row.request_hash, response_status: row.response_status, response_body: row.response_body, state: row.state }] : [] };
+      }
+      if (q.startsWith('INSERT INTO public.idapay_request_idempotency')) {
+        idem.set(params[0].toString('hex') + ':' + params[1], { request_hash: params[2], state: 'processing' });
+        return { rows: [] };
+      }
+      if (q.startsWith('INSERT INTO public.idapay_payment_transactions')) {
+        paymentCount += 1;
+        return { rows: [{ id: paymentCount }] };
+      }
+      if (q.startsWith('UPDATE public.idapay_request_idempotency')) {
+        const row = idem.get(params[0].toString('hex') + ':' + params[1]);
+        Object.assign(row, { transaction_id: params[2], response_status: params[3], response_body: params[4], state: 'completed' });
+        return { rows: [] };
+      }
+      throw new Error('Unexpected SQL in idempotency test: ' + q);
+    },
+    release() {}
+  };
+  return { async connect() { return client; }, get paymentCount() { return paymentCount; } };
+}
+
+test('same idempotency key and same payload replay the original persisted response', async () => {
+  const db = fakePgPool();
+  const first = await handler._test.persistPayment(db, key, valid, 'same-request');
+  const second = await handler._test.persistPayment(db, key, valid, 'same-request');
+  assert.equal(first.status, 201);
+  assert.equal(first.replayed, false);
+  assert.equal(second.status, 201);
+  assert.equal(second.replayed, true);
+  assert.equal(second.body.id, first.body.id);
+  assert.equal(db.paymentCount, 1);
+});
+
+test('same idempotency key with a different payload returns conflict without another payment', async () => {
+  const db = fakePgPool();
+  await handler._test.persistPayment(db, key, valid, 'conflicting-request');
+  const conflict = await handler._test.persistPayment(db, key, { ...valid, amount: 2500 }, 'conflicting-request');
+  assert.equal(conflict.status, 409);
+  assert.equal(conflict.body.error, 'idempotency_conflict');
+  assert.equal(db.paymentCount, 1);
+});
