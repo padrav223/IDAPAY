@@ -4,14 +4,18 @@ const { Pool } = require('pg');
 let pool;
 
 function getPool() {
-  if (!process.env.DATABASE_URL) throw new Error('Database unavailable');
+  if (!process.env.DATABASE_URL || !process.env.SUPABASE_CA_CERT) throw new Error('Database configuration unavailable');
   if (!pool) {
+    const databaseUrl = new URL(process.env.DATABASE_URL);
+    for (const parameter of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey']) {
+      databaseUrl.searchParams.delete(parameter);
+    }
     pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: databaseUrl.toString(),
       max: 1,
       idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 5000,
-      ssl: { rejectUnauthorized: true },
+      ssl: { ca: process.env.SUPABASE_CA_CERT, rejectUnauthorized: true },
       application_name: 'idapay-health-check'
     });
   }
