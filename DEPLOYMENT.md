@@ -19,16 +19,16 @@ Une réponse de santé valide confirme l'ouverture d'une connexion PostgreSQL et
 
 1. `GET /api/v1/health` vérifie PostgreSQL.
 2. `POST /api/v1/payments` exige une clé sandbox configurée dans `IDAPAY_TEST_API_KEYS`.
-3. Le serveur valide les entrées et ne contacte aucun opérateur.
+4. Le serveur valide les entrées et ne contacte aucun opérateur.
 4. Les quatre scénarios de test sont enregistrés dans `idapay_payment_transactions`.
 5. Les réponses d'idempotence sont enregistrées dans `idapay_request_idempotency` avec une durée de validité de 24 heures.
-6. Les clés et numéros sont stockés sous forme d'empreintes dans les tables de transactions.
+7. Les clés et numéros sont stockés sous forme d'empreintes dans les tables de transactions.
 
 ## Fonctions non implémentées
 
 - Authentification et comptes développeurs multi-utilisateurs.
 - Gestion serveur des clés API par utilisateur (création, consultation, révocation).
-- API de liste et détail des transactions.
+- API de détail des transactions.
 - Webhooks sortants réellement livrés, signés, retentés et journalisés.
 - Limitation de débit distribuée et protections anti-abus avancées.
 - Historique dashboard partagé et statistiques calculées depuis PostgreSQL.
