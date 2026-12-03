@@ -32,8 +32,7 @@ async function handler(req, res) {
     res.statusCode = 200;
     return res.end(JSON.stringify({ status: 'ok', database: 'reachable' }));
   } catch (error) {
-    const safeMessage = String(error && error.message || 'Unknown database error').replace(/postgres(?:ql)?:\\/\\/[^\\s]+/gi, '[redacted]');
-    console.error('IDAPay PostgreSQL health check failed', { name: error && error.name, code: error && error.code, message: safeMessage });
+    console.error('IDAPay PostgreSQL health check failed', { name: error && error.name, code: error && error.code });
     res.statusCode = 503;
     return res.end(JSON.stringify({ status: 'error', database: 'unavailable' }));
   }
