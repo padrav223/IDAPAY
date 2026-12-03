@@ -161,13 +161,13 @@ pending → expired</pre></div></div>
  $("#menuBtn").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
  const fmt=n=>new Intl.NumberFormat("fr-FR").format(n);
  function renderDashboard(){
-  const ok=tx.filter(t=>t.status==="SUCCESS"),fail=tx.filter(t=>t.status!=="SUCCESS");
+  const ok=tx.filter(t=>t.status==="SUCCESS"||t.status==="SUCCEEDED"),fail=tx.filter(t=>t.status!=="SUCCESS"&&t.status!=="SUCCEEDED");
   $("#stat-total").textContent=tx.length;$("#stat-success").textContent=ok.length;$("#stat-failed").textContent=fail.length;$("#stat-amount").textContent=fmt(tx.reduce((s,t)=>s+t.amount,0));
   const days=["J-6","J-5","J-4","J-3","J-2","Hier","Auj."],counts=days.map((_,i)=>tx.filter(t=>Math.floor((Date.now()-t.time)/86400000)===6-i).length),max=Math.max(1,...counts);
   $("#chart").innerHTML=days.map((d,i)=>'<div class="bar-col"><div class="bar" style="height:'+Math.max(4,counts[i]/max*82)+'%"></div><small>'+d+'</small></div>').join("");
   $("#recent-list").innerHTML=tx.length?tx.slice(0,5).map(rowHTML).join(""):'<div class="empty">Aucune simulation pour le moment. Lancez votre premier scénario.</div>';
  }
- function rowHTML(t){return '<div class="activity-row"><div class="tx-left"><span class="tx-dot '+(t.status==="SUCCESS"?"":"fail")+'"></span><div class="tx-meta"><b>'+escapeHtml(t.ref)+'</b><small>'+escapeHtml(t.operator)+' · '+new Date(t.time).toLocaleString("fr-FR")+'</small></div></div><span class="amount">'+fmt(t.amount)+' F</span></div>'}
+ function rowHTML(t){return '<div class="activity-row"><div class="tx-left"><span class="tx-dot '+(t.status==="SUCCESS"||t.status==="SUCCEEDED"?"":"fail")+'"></span><div class="tx-meta"><b>'+escapeHtml(t.ref)+'</b><small>'+escapeHtml(t.operator)+' · '+new Date(t.time).toLocaleString("fr-FR")+'</small></div></div><span class="amount">'+fmt(t.amount)+' F</span></div>'}
  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
  function renderTransactions(){
   $("#tx-count").textContent=tx.length+" entrée"+(tx.length>1?"s":"");
