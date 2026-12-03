@@ -1,33 +1,63 @@
-# Deployment status and requirements
+# IDAPay — état du déploiement
 
-## Status: development only
+## Environnement
 
-The repository is not yet ready for a public deployment. A successful Vercel build alone would not make it safe or functionally complete.
+- Application : Vercel
+- Base : PostgreSQL Supabase via pooler TLS
+- Production : https://idapay-padrav.vercel.app
+- Contrôle de santé : https://idapay-padrav.vercel.app/api/v1/health
 
-IDAPay is a developer simulator. It does not connect to real Mobile Money rails and must not accept real funds or real customer payment credentials.
+La route de santé doit répondre exactement avec un état équivalent à :
 
-## Required architecture before public launch
+```json
+{"status":"ok","database":"reachable"}
+```
 
-1. **Vercel application layer:** use serverless route handlers rather than depending on a long-running Express process.
-2. **Persistent PostgreSQL:** store transactions, idempotency records, webhook attempts, API-key metadata, and audit events. Do not rely on process memory for state.
-3. **Secrets:** configure credentials in the hosting provider secret manager. Never commit secrets.
-4. **Webhook delivery:** implement bounded retries, timeouts, delivery logs, and safe destination validation. Do not follow redirects to untrusted destinations.
-5. **Abuse controls:** enforce authentication, rate limits, request-size limits, CORS allowlists, and test-only boundaries.
-6. **Observability:** provide health checks and structured logs with secrets and sensitive payloads redacted.
+Une réponse de santé valide confirme l'ouverture d'une connexion PostgreSQL et l'exécution de `SELECT 1`. Elle ne prouve pas à elle seule que toutes les fonctions métier sont prêtes.
 
-## Release gates
+## Fonctionnalités serveur présentes
 
-- [ ] Complete application source is committed to this repository.
-- [ ] API runs in the target Vercel runtime.
-- [ ] Transaction state survives separate requests and cold starts.
-- [ ] API keys are validated against securely stored credentials.
-- [ ] Webhook URL validation resists DNS rebinding, private-address access, and redirect bypasses.
-- [ ] Idempotency and duplicate-event behavior are tested.
-- [ ] Automated tests run in CI.
-- [ ] CORS, security headers, rate limits, and request limits are verified.
-- [ ] A clean deployment has been tested from this repository.
-- [ ] Documentation states clearly that all transactions are simulated.
+1. `GET /api/v1/health` vérifie PostgreSQL.
+2. `POST /api/v1/payments` exige une clé sandbox configurée dans `IDAPAY_TEST_API_KEYS`.
+3. Le serveur valide les entrées et ne contacte aucun opérateur.
+4. Les quatre scénarios de test sont enregistrés dans `idapay_payment_transactions`.
+5. Les réponses d'idempotence sont enregistrées dans `idapay_request_idempotency` avec une durée de validité de 24 heures.
+6. Les clés et numéros sont stockés sous forme d'empreintes dans les tables de transactions.
 
-## Current known limitation
+## Fonctions non implémentées
 
-The original source archive was reviewed outside this repository, but its application files have not yet been committed here. The repository currently contains the README and these release-safety documents. This is not a completed deployment.
+- Authentification et comptes développeurs multi-utilisateurs.
+- Gestion serveur des clés API par utilisateur (création, consultation, révocation).
+- API de liste et détail des transactions.
+- Webhooks sortants réellement livrés, signés, retentés et journalisés.
+- Limitation de débit distribuée et protections anti-abus avancées.
+- Historique dashboard partagé et statistiques calculées depuis PostgreSQL.
+- Sauvegarde/restauration automatisée documentée et testée.
+
+Les écrans de gestion des clés et Webhooks dans l'interface sont pédagogiques et ne doivent pas être présentés comme des fonctions serveur actives.
+
+## Vérifications automatisées
+
+Le workflow GitHub Actions exécute :
+
+- installation des dépendances ;
+- tests Node.js des primitives de sécurité, de la route de santé et du traitement des paiements ;
+- vérification HTTP de la connexion PostgreSQL de production.
+
+Les tests unitaires avec base simulée ne remplacent pas les tests d'intégration sur une instance PostgreSQL réelle.
+
+## Conditions avant une ouverture publique plus large
+
+- [ ] Confirmer le workflow CI vert après le dernier rétablissement de la base.
+- [ ] Effectuer une transaction sandbox réelle via `POST /api/v1/payments` avec une clé serveur de test, puis vérifier la ligne persistée en PostgreSQL.
+- [ ] Tester les relectures idempotentes et le conflit de payload sur PostgreSQL réel.
+- [ ] Ajouter une API sécurisée de consultation des transactions.
+- [ ] Mettre en place la gestion des clés développeur par compte et leur révocation.
+- [ ] Implémenter les webhooks avec signature HMAC, anti-rejeu, validation SSRF, délais et journal de livraison.
+- [ ] Ajouter des limites de débit et une surveillance des abus.
+- [ ] Tester les sauvegardes et la restauration.
+- [ ] Choisir et ajouter une licence avant d'annoncer le dépôt comme open source sous une licence déterminée.
+
+## Sécurité et limites
+
+IDAPay est un environnement de simulation uniquement. Il ne doit jamais traiter de vrais paiements, stocker des PIN Mobile Money ou faire croire qu'une réponse simulée confirme un transfert réel.
