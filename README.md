@@ -1,45 +1,68 @@
 # IDAPay
 
-**IDAPay** est un projet open source en préparation : un simulateur pédagogique de paiement Mobile Money destiné aux développeurs qui souhaitent apprendre, intégrer et tester des parcours de paiement dans un environnement sandbox.
+**IDAPay** est un laboratoire pédagogique open source en préparation : il aide les développeurs à apprendre et tester des parcours d'intégration de paiement Mobile Money dans un environnement sandbox.
 
 > **Sandbox uniquement :** IDAPay ne traite aucun paiement réel, ne déplace aucun fonds et ne remplace pas l'API officielle d'un opérateur ou d'un agrégateur.
 
-## Objectif
+## Aperçu disponible
 
-Construire un véritable espace développeur permettant de simuler les états de transaction (en attente, succès, échec), les remboursements, les webhooks signés et les erreurs d'intégration, avec une interface professionnelle et une documentation exploitable.
+Une première interface web responsive est publiée dans ce dépôt :
 
-## État actuel
+- Tableau de bord développeur.
+- Simulateur local de scénarios (succès, refus, attente, délai dépassé).
+- Historique conservé dans la session du navigateur.
+- Explorateur d'exemples API.
+- Exemples de structure webhook.
+- Générateur de clé de démonstration locale.
+- Interface adaptée aux écrans mobiles.
 
-Le dépôt est en phase de préparation et **n'est pas encore prêt pour un déploiement public**. Les fichiers de l'application issus de l'archive source d'origine ne sont pas encore présents dans ce dépôt. Les documents de sécurité et de déploiement publiés ici définissent les garde-fous à respecter avant la mise en ligne.
+**Limite fonctionnelle actuelle :** le simulateur et les clés de démonstration fonctionnent uniquement dans le navigateur. Ils ne sont pas raccordés à un serveur de paiement, à une base de données ou à un opérateur. Les extraits API et webhook sont documentaires et ne constituent pas des endpoints actifs.
+
+## État du projet
+
+Le dépôt contient l'interface de démonstration, les premières briques cryptographiques, les migrations PostgreSQL et les tests automatisés de ces briques. L'intégration backend complète reste à réaliser avant de présenter IDAPay comme une plateforme d'intégration exploitable.
+
+Éléments restant à construire et vérifier :
+
+1. API serveur de paiement sandbox et validation stricte des entrées.
+2. Persistance PostgreSQL et intégration effective des migrations.
+3. Authentification développeur et stockage hashé des clés API.
+4. Idempotence branchée sur les routes de paiement.
+5. Livraison webhook signée, anti-rejeu et journalisée.
+6. Tests d'intégration API et base de données.
+7. Documentation des endpoints réellement disponibles.
+8. Vérification de déploiement Vercel avec variables d'environnement et tests de bout en bout.
+
+## Sécurité
 
 - [Politique de sécurité](SECURITY.md)
-- [Exigences de déploiement](DEPLOYMENT.md)
-- [Modèle de variables d'environnement](.env.example)
 - [Architecture cryptographique](CRYPTOGRAPHIC_SECURITY.md)
 - [Idempotence et protection anti-rejeu PostgreSQL](docs/IDEMPOTENCY_AND_REPLAY.md)
+- [Exigences de déploiement](DEPLOYMENT.md)
+- [Modèle de variables d'environnement](.env.example)
+
+Les primitives cryptographiques et la chaîne d'audit présentes dans le dépôt sont des composants de base. Leur présence ne signifie pas que toutes les routes applicatives les utilisent déjà. Les migrations SQL doivent être exécutées et testées sur une instance PostgreSQL avant tout usage réel.
+
+## Déploiement de l'interface
+
+Le dépôt inclut une configuration Vercel pour servir l'interface statique. Un déploiement à ce stade expose uniquement la démonstration navigateur décrite ci-dessus, pas une API de paiement complète.
 
 ## Principes non négociables
 
 - Utiliser exclusivement des données fictives et des clés de test.
-- Ne jamais demander de vrais identifiants Mobile Money.
+- Ne jamais demander de vrais PIN ou identifiants Mobile Money.
 - Ne jamais présenter une réponse sandbox comme une preuve de paiement réel.
 - Ne jamais exposer de secrets dans le navigateur ou dans le dépôt.
 - Prévoir une base PostgreSQL persistante avant tout usage multi-utilisateur.
-- Concevoir l'architecture pour que les données et le code restent exportables et migrables.
+- Garder le code, les données et les sauvegardes exportables et migrables.
 
-## Cible fonctionnelle
+## Tests
 
-1. Tableau de bord développeur.
-2. Simulateur de paiement et de remboursement.
-3. Explorateur API et exemples de code.
-4. Gestion des clés de test.
-5. Historique des transactions fictives.
-6. Configuration et journal des webhooks.
-7. Documentation en français, puis en anglais.
+Avec Node.js 20 ou supérieur :
 
-## Développement
-
-La procédure d'installation sera ajoutée lorsque les fichiers applicatifs auront été publiés et vérifiés. Ne tentez pas de déployer ce dépôt comme une application fonctionnelle à ce stade.
+```bash
+npm test
+```
 
 ## Licence
 
