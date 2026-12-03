@@ -26,34 +26,43 @@ function mockRes() {
 const key = 'idp_test_' + 'a'.repeat(48);
 const valid = { amount: 1500, currency: 'XOF', provider: 'orange_money', phone: '70000000', scenario: 'success' };
 
-test('rejects missing or invalid API key', () => {
+function withKey(run) {
   const old = process.env.IDAPAY_TEST_API_KEYS;
   process.env.IDAPAY_TEST_API_KEYS = key;
-  try {
+  try { run(); } finally {
+    if (old === undefined) delete process.env.IDAPAY_TEST_API_KEYS;
+    else process.env.IDAPAY_TEST_API_KEYS = old;
+  }
+}
+
+test('rejects missing or invalid API key', () => {
+  withKey(() => {
     const res = mockRes();
     handler(mockReq({ body: valid }), res);
     assert.equal(res.statusCode, 401);
-  } finally {
-    if (old === undefined) delete process.env.IDAPAY_TEST_API_KEYS;
-    else process.env.IDAPAY_TEST_API_KEYS = old;
-  }
+  });
 });
 
-test('returns a clearly marked sandbox success response', () => {
-  const old = process.env.IDAPAY_TEST_API_KEYS;
-  process.env.IDAPAY_TEST_API_KEYS = key;
-  try {
-    const res = mockRes();
-    handler(mockReq({ key, body: valid }), res);
-    assert.equal(res.statusCode, 201);
-    assert.equal(res.payload.status, 'succeeded');
-    assert.equal(res.payload.sandbox, true);
-    assert.equal(res.payload.simulated, true);
-    assert.match(res.payload.id, /^pay_test_/);
-  } finally {
-    if (old === undefined) delete process.env.IDAPAY_TEST_API_KEYS;
-    else process.env.IDAPAY_TEST_API_KEYS = old;
-  }
+test('returns the expected HTTP status and sandbox payload for all four scenarios', () => {
+  const cases = [
+    ['success', 201, 'succeeded', 'PAYMENT_SUCCEEDED'],
+    ['failed', 200, 'failed', 'PAYMENT_FAILED'],
+    ['pending', 202, 'pending', 'PAYMENT_PENDING'],
+    ['timeout', 504, 'timeout', 'SIMULATED_TIMEOUT']
+  ];
+  withKey(() => {
+    for (const [scenario, http, status, code] of cases) {
+      const res = mockRes();
+      handler(mockReq({ key, body: { ...valid, scenario } }), res);
+      assert.equal(res.statusCode, http, scenario + ' HTTP status');
+      assert.equal(res.payload.status, status, scenario + ' status');
+      assert.equal(res.payload.code, code, scenario + ' code');
+      assert.equal(res.payload.sandbox, true);
+      assert.equal(res.payload.simulated, true);
+      assert.match(res.payload.id, /^pay_test_/);
+      assert.match(res.payload.message, /No real payment was initiated or verified/);
+    }
+  });
 });
 
 test('rejects unknown fields and malformed amounts', () => {
@@ -89,4 +98,13 @@ test('rejects methods other than POST', () => {
   const res = mockRes();
   handler(mockReq({ method: 'GET' }), res);
   assert.equal(res.statusCode, 405);
+});
+
+test('rejects declared request bodies larger than 16 KB', () => {
+  withKey(() => {
+    const res = mockRes();
+    handler(mockReq({ key, body: valid, contentLength: String(16 * 1024 + 1) }), res);
+    assert.equal(res.statusCode, 413);
+    assert.equal(res.payload.error, 'payload_too_large');
+  });
 });
