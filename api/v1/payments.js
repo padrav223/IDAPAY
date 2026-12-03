@@ -73,7 +73,17 @@ function handler(req, res) {
   const env = process.env;
   const origins = String(env.CORS_ORIGINS || '').split(',').map((v) => v.trim()).filter(Boolean);
   const origin = req.headers && req.headers.origin;
-  if (origin && origins.includes(origin)) {
+  const host = req.headers && req.headers.host;
+  const forwardedProto = req.headers && req.headers['x-forwarded-proto'];
+  let sameOrigin = false;
+  if (origin && host) {
+    try {
+      const parsedOrigin = new URL(origin);
+      const expectedProtocol = forwardedProto === 'https' ? 'https:' : 'http:';
+      sameOrigin = parsedOrigin.host === host && parsedOrigin.protocol === expectedProtocol;
+    } catch { sameOrigin = false; }
+  }
+  if (origin && (origins.includes(origin) || sameOrigin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
