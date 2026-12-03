@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  crypto-tests:
-    name: Cryptographic primitive tests
+  security-tests:
+    name: Cryptographic and audit-chain tests
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -20,5 +20,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run cryptographic tests
+      - name: Test cryptographic primitives
         run: node --test security/crypto.test.js
+      - name: Test tamper-evident audit chain
+        run: node --test security/audit-chain.test.js
