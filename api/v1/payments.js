@@ -199,7 +199,7 @@ async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, Idempotency-Key');
-    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   } else if (origin) return json(res, 403, { error: 'origin_not_allowed', message: 'This origin is not allowed.' });
 
   if (req.method === 'OPTIONS') { res.statusCode = 204; return res.end(); }
