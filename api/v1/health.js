@@ -31,7 +31,9 @@ async function handler(req, res) {
     await (handler._test.query || (async () => getPool().query('SELECT 1 AS ok')))();
     res.statusCode = 200;
     return res.end(JSON.stringify({ status: 'ok', database: 'reachable' }));
-  } catch {
+  } catch (error) {
+    const safeMessage = String(error && error.message || 'Unknown database error').replace(/postgres(?:ql)?:\\/\\/[^\\s]+/gi, '[redacted]');
+    console.error('IDAPay PostgreSQL health check failed', { name: error && error.name, code: error && error.code, message: safeMessage });
     res.statusCode = 503;
     return res.end(JSON.stringify({ status: 'error', database: 'unavailable' }));
   }
