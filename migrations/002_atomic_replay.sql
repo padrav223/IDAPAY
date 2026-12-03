@@ -132,10 +132,16 @@ AS $$
 DECLARE
   v_updated INTEGER;
 BEGIN
-  IF p_request_hash IS NULL
+  IF p_api_key_id IS NULL
+     OR p_idempotency_key IS NULL
+     OR length(p_idempotency_key) < 8
+     OR length(p_idempotency_key) > 255
+     OR p_request_hash IS NULL
      OR octet_length(p_request_hash) <> 32
+     OR p_response_status IS NULL
      OR p_response_status < 100
      OR p_response_status > 599
+     OR p_state IS NULL
      OR p_state NOT IN ('completed', 'failed') THEN
     RAISE EXCEPTION 'invalid idempotency completion parameters'
       USING ERRCODE = '22023';
