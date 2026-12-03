@@ -171,7 +171,7 @@ function paginationFromRequest(req) {
   const parse = (value, fallback, max) => {
     if (value === undefined || value === null || value === '') return fallback;
     const raw = String(value);
-    if (!/^\\d{1,6}$/.test(raw)) return null;
+    if (!/^[0-9]{1,6}$/.test(raw)) return null;
     const number = Number(raw);
     return Number.isSafeInteger(number) && number <= max ? number : null;
   };
