@@ -93,7 +93,7 @@
   "provider": "orange_money",
   "phone": "70000000",
   "reference": "ORDER-001",
-  "callback_url": "https://example.com/webhook"
+  "scenario": "success"
 }</pre></div></div>
    <div id="tab-response" class="hide"><pre class="code">{
   "id": "pay_test_01H...",
@@ -107,13 +107,12 @@
    <div id="tab-curl" class="hide"><pre class="code">curl -X POST https://api.example.test/v1/payments \
   -H "Authorization: Bearer YOUR_TEST_SECRET" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: ORDER-001" \
   -d '{"amount":5000,"currency":"XOF","provider":"orange_money","phone":"70000000"}'</pre></div>
   </div>
  </section>
  <section class="page" id="page-webhooks">
   <div class="heading"><div><div class="eyebrow">Événements sortants</div><h1>Webhooks</h1><p>Comprenez la structure d'un événement de paiement et la validation de signature.</p></div></div>
-  <div class="notice"><b>Mode lecture :</b> aucun webhook n'est envoyé depuis cette interface. L'envoi HTTP, la validation DNS et la signature devront être raccordés au serveur IDAPay avant une mise à disposition publique.</div>
+  <div class="notice"><b>État actuel :</b> les webhooks sortants ne sont pas encore activés. Cette page présente un exemple pédagogique uniquement ; aucune livraison HTTP, signature opérationnelle ou protection anti-rejeu n’est actuellement fournie par le serveur.</div>
   <div class="panel"><div class="panel-head"><h2>Exemple d'événement</h2><span class="status">EXEMPLE</span></div><pre class="code">{
   "id": "evt_test_001",
   "type": "payment.succeeded",
@@ -127,7 +126,7 @@
   },
   "sandbox": true
 }</pre></div>
-  <div class="panel"><h2>À implémenter côté serveur</h2><p class="muted" style="font-size:12px;line-height:1.7">Signature HMAC sur le corps brut, horodatage avec fenêtre de tolérance, protection anti-rejeu par nonce, tentatives de livraison contrôlées et journal d'audit. Les primitives de sécurité présentes dans le dépôt ne sont pas encore branchées à un endpoint de webhook.</p></div>
+  <div class="panel"><h2>Contrôles requis avant activation</h2><p class="muted" style="font-size:12px;line-height:1.7">Signature HMAC-SHA256, horodatage avec fenêtre de tolérance, nonce consommé atomiquement en PostgreSQL, validation stricte des destinations, blocage des adresses privées, absence de redirection automatique, délais bornés, journal d’audit et tentatives de livraison persistantes.</p></div>
  </section>
  <section class="page" id="page-docs">
   <div class="heading"><div><div class="eyebrow">Centre d'apprentissage</div><h1>Documentation</h1><p>Les bases pour intégrer et tester un parcours de paiement.</p></div></div>
