@@ -3,7 +3,9 @@
   "version": "0.5.0",
   "private": false,
   "description": "IDAPay developer sandbox and payment API learning environment",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test security/*.test.js api/v1/*.test.js"
   },
