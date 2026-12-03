@@ -53,8 +53,8 @@ test('rejects unapproved CORS origins',async()=>{
   try {const res=mockRes();await handler(mockReq({key,body:valid,origin:'https://evil.example'}),res);assert.equal(res.statusCode,403);}
   finally {if(old===undefined)delete process.env.CORS_ORIGINS;else process.env.CORS_ORIGINS=old;}
 });
-test('rejects methods other than POST',async()=>{
-  const res=mockRes();await handler(mockReq({method:'GET'}),res);assert.equal(res.statusCode,405);
+test('rejects methods other than GET and POST',async()=>{
+  const res=mockRes();await handler(mockReq({method:'PUT'}),res);assert.equal(res.statusCode,405);
 });
 test('rejects declared request bodies larger than 16 KB',async()=>{
   await withKey(async()=>{const res=mockRes();await handler(mockReq({key,body:valid,contentLength:String(16*1024+1)}),res);assert.equal(res.statusCode,413);});
