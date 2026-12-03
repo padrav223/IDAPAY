@@ -124,3 +124,26 @@ test('same idempotency key with a different payload returns conflict without ano
   assert.equal(conflict.body.error, 'idempotency_conflict');
   assert.equal(db.paymentCount, 1);
 });
+
+
+test('paginates transaction history using the API key fingerprint only', async () => {
+  let received;
+  const pool = { async query(sql, params) {
+    received = { sql, params };
+    return { rows: [{ id: 'pay_test_1', amount: 1500, status: 'succeeded', sandbox: true, simulated: true }] };
+  }};
+  const rows = await handler._test.listPayments(pool, key, 10, 20);
+  assert.equal(rows.length, 1);
+  assert.match(received.sql, /WHERE api_key_fingerprint=\$1/);
+  assert.deepEqual(received.params.slice(1), [10, 20]);
+  assert.equal(received.params[0].length, 32);
+  assert.equal(received.sql.includes('phone'), false);
+});
+
+test('validates transaction history pagination bounds', () => {
+  assert.deepEqual(handler._test.paginationFromRequest({ query: {} }), { limit: 25, offset: 0 });
+  assert.deepEqual(handler._test.paginationFromRequest({ query: { limit: '100', offset: '50' } }), { limit: 100, offset: 50 });
+  assert.equal(handler._test.paginationFromRequest({ query: { limit: '101' } }), null);
+  assert.equal(handler._test.paginationFromRequest({ query: { offset: '-1' } }), null);
+  assert.equal(handler._test.paginationFromRequest({ query: { limit: '1.5' } }), null);
+});
