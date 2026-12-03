@@ -193,7 +193,7 @@ async function handler(req, res) {
 
 module.exports = handler;
 module.exports._test = {
-  safeTokenEqual, configuredKeys, validateBody, authenticate, outcomeFor,
+  safeTokenEqual, configuredKeys, validateBody, authenticate, outcomeFor, persistPayment,
   setStore(fn) { testStore = fn; },
   resetStore() { testStore = null; }
 };
