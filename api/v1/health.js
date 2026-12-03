@@ -36,7 +36,12 @@ async function handler(req, res) {
     res.statusCode = 200;
     return res.end(JSON.stringify({ status: 'ok', database: 'reachable' }));
   } catch (error) {
-    console.error('IDAPay PostgreSQL health check failed', { name: error && error.name, code: error && error.code });
+    let connectionTarget = {};
+    try {
+      const target = new URL(process.env.DATABASE_URL);
+      connectionTarget = { host: target.hostname, port: target.port, username: decodeURIComponent(target.username) };
+    } catch {}
+    console.error('IDAPay PostgreSQL health check failed', { name: error && error.name, code: error && error.code, connectionTarget });
     res.statusCode = 503;
     return res.end(JSON.stringify({ status: 'error', database: 'unavailable' }));
   }
