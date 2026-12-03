@@ -1,10 +1,22 @@
 # IDAPay Cryptographic Security Architecture
 
 ## Objective
-
 Build verifiable integrity, attribution, replay resistance, and tamper evidence into the IDAPay sandbox. No design is described as unbreakable. Cryptography complements authorization, secure operations, code review, monitoring, and incident response.
 
 IDAPay simulates payments only. Cryptographic proofs in this project prove events inside the sandbox; they do not prove that a real Mobile Money transfer occurred.
+
+## Current implementation status
+
+The repository currently contains:
+- `security/crypto.js`: Node.js cryptographic helpers for canonical JSON, SHA-256, secure nonces, HMAC-SHA-256, and Ed25519.
+- `security/crypto.test.js`: automated tests for those helpers.
+- `security/audit-chain.js` and `security/audit-chain.test.js`: an in-process tamper-evident audit-chain primitive and tests.
+- `migrations/001_security.sql`: PostgreSQL tables for API keys, idempotency, webhook nonces, and audit records/checkpoints.
+- `migrations/002_atomic_replay.sql`: database-side atomic idempotency claim/completion and webhook nonce consumption.
+- `migrations/003_security_retention.sql`: explicit cleanup of expired replay/idempotency records.
+- `.github/workflows/security-tests.yml`: Node test automation for cryptographic and audit-chain unit tests.
+
+**These are security building blocks, not a completed security implementation.** They are not yet integrated into a verified HTTP API or transaction engine. The PostgreSQL migrations have not yet been exercised against a live PostgreSQL instance in this workflow. Database integration tests, runtime role grants, key management, and external audit checkpoint anchoring remain outstanding.
 
 ## Cryptographic baseline
 
