@@ -26,7 +26,7 @@ Le dépôt contient une interface web responsive, une première API serveur et u
 - Le tableau de bord et son historique sont une démonstration côté navigateur ; les statistiques affichées ne sont pas un tableau de bord multi-utilisateur alimenté par PostgreSQL.
 - Le formulaire de clé de test génère une clé locale fictive non reconnue par le serveur.
 - Pour appeler l'API serveur depuis le simulateur, il faut saisir une clé valide déjà configurée dans `IDAPAY_TEST_API_KEYS` côté serveur.
-- Il n'existe pas encore d'API de gestion des comptes développeur, de création/révocation de clés par utilisateur, ni d'endpoint de consultation des transactions.
+- Il n'existe pas encore d'API de gestion des comptes développeur ni de création/révocation de clés par utilisateur. La liste des transactions est disponible par clé API, mais pas encore de route de détail.
 - Les webhooks sortants, leurs signatures opérationnelles, les tentatives de livraison et leur journal ne sont pas implémentés.
 - Les limites de débit et les contrôles anti-abus avancés doivent être ajoutés avant une ouverture publique à grande échelle.
 - L'idempotence et les transactions sont testées par tests automatisés ; une campagne d'intégration dédiée sur PostgreSQL réel reste à renforcer.
