@@ -16,10 +16,10 @@ function mockRes() {
 }
 const key = 'idp_test_' + 'a'.repeat(48);
 const valid = { amount:1500,currency:'XOF',provider:'orange_money',phone:'70000000',scenario:'success' };
-function withKey(run) {
+async function withKey(run) {
   const old=process.env.IDAPAY_TEST_API_KEYS;
   process.env.IDAPAY_TEST_API_KEYS=key;
-  try { return run(); } finally {
+  try { return await run(); } finally {
     if(old===undefined) delete process.env.IDAPAY_TEST_API_KEYS;
     else process.env.IDAPAY_TEST_API_KEYS=old;
   }
