@@ -96,18 +96,23 @@
   "scenario": "success"
 }</pre></div></div>
    <div id="tab-response" class="hide"><pre class="code">{
-  "id": "pay_test_01H...",
+  "id": "pay_test_...",
+  "object": "payment",
   "reference": "ORDER-001",
-  "status": "pending",
   "amount": 5000,
   "currency": "XOF",
+  "provider": "orange_money",
+  "status": "succeeded",
+  "code": "PAYMENT_SUCCEEDED",
   "sandbox": true,
-  "message": "Simulation only — no real payment"
+  "simulated": true,
+  "message": "Simulation only. No real payment was initiated or verified."
 }</pre></div>
-   <div id="tab-curl" class="hide"><pre class="code">curl -X POST https://api.example.test/v1/payments \
-  -H "Authorization: Bearer YOUR_TEST_SECRET" \
+   <div id="tab-curl" class="hide"><pre class="code">curl -X POST https://idapay-padrav.vercel.app/api/v1/payments \
+  -H "Authorization: Bearer idp_test_YOUR_SERVER_KEY" \
+  -H "Idempotency-Key: order-001-attempt-1" \
   -H "Content-Type: application/json" \
-  -d '{"amount":5000,"currency":"XOF","provider":"orange_money","phone":"70000000"}'</pre></div>
+  -d '{"amount":5000,"currency":"XOF","provider":"orange_money","phone":"70000000","reference":"ORDER-001","scenario":"success"}'</pre></div>
   </div>
  </section>
  <section class="page" id="page-webhooks">
@@ -130,11 +135,13 @@
  </section>
  <section class="page" id="page-docs">
   <div class="heading"><div><div class="eyebrow">Centre d'apprentissage</div><h1>Documentation</h1><p>Les bases pour intégrer et tester un parcours de paiement.</p></div></div>
-  <div class="layout-two"><div class="panel"><h2>1. Créer une requête de paiement</h2><p class="muted" style="font-size:12px;line-height:1.7">Une intégration type transmet le montant, la devise, le fournisseur, le numéro destinataire et une référence marchande unique. Le serveur doit valider chaque champ avant traitement.</p><pre class="code">POST /v1/payments
+  <div class="layout-two"><div class="panel"><h2>1. Créer une requête de paiement</h2><p class="muted" style="font-size:12px;line-height:1.7">Une intégration type transmet le montant, la devise, le fournisseur, le numéro destinataire et une référence marchande unique. Le serveur doit valider chaque champ avant traitement.</p><pre class="code">POST /api/v1/payments
 Content-Type: application/json
-Authorization: Bearer TEST_SECRET</pre></div><div class="panel"><h2>2. Gérer les statuts</h2><p class="muted" style="font-size:12px;line-height:1.7">Ne marquez jamais une commande comme payée sur la seule base d'une redirection navigateur. Vérifiez le statut auprès du serveur et validez les webhooks signés.</p><pre class="code">pending → succeeded
-pending → failed
-pending → expired</pre></div></div>
+Authorization: Bearer idp_test_YOUR_SERVER_KEY
+Idempotency-Key: order-001-attempt-1</pre></div><div class="panel"><h2>2. Gérer les statuts</h2><p class="muted" style="font-size:12px;line-height:1.7">Ne marquez jamais une commande comme payée sur la seule base d'une redirection navigateur. Vérifiez le statut auprès du serveur et validez les webhooks signés.</p><pre class="code">success → HTTP 201 / succeeded
+failed → HTTP 200 / failed
+pending → HTTP 202 / pending
+timeout → HTTP 504 / timeout</pre></div></div>
   <div class="panel"><h2>Bonnes pratiques de sécurité</h2><ul class="muted" style="font-size:12px;line-height:2;padding-left:20px"><li>Gardez les clés secrètes exclusivement côté serveur.</li><li>Utilisez une clé d'idempotence par opération métier.</li><li>Vérifiez les signatures de webhook et bloquez les rejeux.</li><li>Ne stockez jamais de PIN Mobile Money.</li><li>Journalisez les événements sans exposer les secrets.</li></ul></div>
  </section>
  <section class="page" id="page-keys">
